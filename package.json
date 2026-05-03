@@ -1,0 +1,18 @@
+{
+  "name": "taxi-me-monorepo",
+  "private": true,
+  "scripts": {
+    "infra:up": "docker compose -f docker-compose.dev.yml up -d",
+    "infra:down": "docker compose -f docker-compose.dev.yml down",
+    "install:all": "pnpm install",
+    "start:all": "concurrently --kill-others -n \"GATEWAY,CUSTOMER,BOOKING,PAYMENT,LOCATION,CALCULATOR\" -c \"cyan,magenta,yellow,green,blue,white\" \"pnpm --filter ./gateway start:dev\" \"pnpm --filter ./customer start:dev\" \"pnpm --filter ./booking start:dev\" \"pnpm --filter ./payment start:dev\" \"pnpm --filter ./location start:dev\" \"pnpm --filter ./fair-calculator start:dev\"",
+    "test:e2e": "vitest run --config vitest.e2e.config.ts"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0",
+    "supertest": "^7.1.4",
+    "typescript": "^5.9.2",
+    "vite-tsconfig-paths": "^5.1.4",
+    "vitest": "^3.2.4"
+  }
+}

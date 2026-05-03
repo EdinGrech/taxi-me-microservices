@@ -1,0 +1,7 @@
+packages:
+  - "gateway"
+  - "customer"
+  - "booking"
+  - "payment"
+  - "location"
+  - "fair-calculator"

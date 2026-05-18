@@ -1,0 +1,100 @@
+version: "3.8"
+
+services:
+  nats:
+    image: nats:latest
+    ports:
+      - "4222:4222"
+      - "8222:8222"
+    command: ["-m", "8222"]
+
+  mongodb:
+    image: mongo:latest
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  gateway:
+    build: ./gateway
+    ports:
+      - "8080:8080"
+    environment:
+      - PORT=8080
+      - CUSTOMER_URL=http://customer:8081
+      - BOOKING_URL=http://booking:8082
+      - PAYMENT_URL=http://payment:8083
+      - LOCATION_URL=http://location:8084
+      - FAIR_CALCULATOR_URL=http://fair-calculator:8085
+    depends_on:
+      - customer
+      - booking
+      - payment
+      - location
+      - fair-calculator
+
+  customer:
+    build: ./customer
+    ports:
+      - "8081:8081"
+    environment:
+      - PORT=8081
+      - MONGO_URI=mongodb://mongodb:27017/taxi-me-customer
+      - NATS_URL=nats://nats:4222
+      - JWT_SECRET=supersecretkey
+    depends_on:
+      - mongodb
+      - nats
+
+  booking:
+    build: ./booking
+    ports:
+      - "8082:8082"
+    environment:
+      - PORT=8082
+      - MONGO_URI=mongodb://mongodb:27017/taxi-me-booking
+      - NATS_URL=nats://nats:4222
+    depends_on:
+      - mongodb
+      - nats
+
+  payment:
+    build: ./payment
+    ports:
+      - "8083:8083"
+    environment:
+      - PORT=8083
+      - MONGO_URI=mongodb://mongodb:27017/taxi-me-payment
+      - NATS_URL=nats://nats:4222
+      - FAIR_CALCULATOR_URL=http://fair-calculator:8085
+    depends_on:
+      - mongodb
+      - nats
+      - fair-calculator
+
+  location:
+    build: ./location
+    ports:
+      - "8084:8084"
+    environment:
+      - PORT=8084
+      - MONGO_URI=mongodb://mongodb:27017/taxi-me-location
+      - RAPID_API_KEY=your_rapidapi_key_here
+    depends_on:
+      - mongodb
+
+  fair-calculator:
+    build: ./fair-calculator
+    ports:
+      - "8085:8085"
+    environment:
+      - PORT=8085
+      - MONGO_URI=mongodb://mongodb:27017/taxi-me-fair-calculator
+      - NATS_URL=nats://nats:4222
+      - RAPID_API_KEY=your_rapidapi_key_here
+    depends_on:
+      - mongodb
+      - nats
+
+volumes:
+  mongo_data:
